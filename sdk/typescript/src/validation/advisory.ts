@@ -629,7 +629,14 @@ export function compareVersions(scheme: string, left: string, right: string) {
     return semverCompare(left, right);
 }
 
-const semverEcosystems = new Set(["npm", "Go", "crates.io", "Hex", "SwiftURL"]);
+const semverEcosystems = new Set([
+  "npm",
+  "Go",
+  "crates.io",
+  "Hex",
+  "SwiftURL",
+  "GitHub Actions",
+]);
 
 // Ecosystem release order. Some ecosystems have separate equality rules for lists.
 const releaseOrder = new Map([
