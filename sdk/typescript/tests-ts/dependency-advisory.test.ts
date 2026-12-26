@@ -465,6 +465,21 @@ test("Hex and Swift ranges follow SemVer order", () => {
   expect(affectedByOsvEntry("Pub", "0.3.5", pub)).toBeUndefined();
 });
 
+test("GitHub Actions ranges follow SemVer order", () => {
+  const slug = ecosystemRange([{ introduced: "4.0.0" }, { fixed: "4.4.1" }]);
+  for (const tag of ["4.0.0", "v4.4.0", "v4.4.1-rc.1"])
+    expect(affectedByOsvEntry("GitHub Actions", tag, slug)).toBe(true);
+  for (const tag of ["v3.9.0", "v4.4.1", "5.0.0"])
+    expect(affectedByOsvEntry("GitHub Actions", tag, slug)).toBe(false);
+  // GitHub shortens some boundaries, such as a fix in major version 41.
+  const major = ecosystemRange([{ introduced: "0" }, { fixed: "41" }]);
+  expect(affectedByOsvEntry("GitHub Actions", "v40.7.0", major)).toBe(true);
+  expect(affectedByOsvEntry("GitHub Actions", "v41.0.0", major)).toBe(false);
+  // A moving major tag, a branch or a commit SHA has no place in the order.
+  for (const ref of ["v40", "main", "0d103c3126aa41d772a8362f6aa67afac040f80c"])
+    expect(affectedByOsvEntry("GitHub Actions", ref, major)).toBeUndefined();
+});
+
 test("evaluates disjoint OSV intervals in release order", () => {
   const entry = ecosystemRange([
     { fixed: "4.10" },
